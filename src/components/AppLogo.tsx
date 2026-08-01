@@ -1,0 +1,48 @@
+import React, { useState } from 'react';
+import { DEFAULT_SOMLUUL_LOGO } from './defaultLogo.js';
+
+interface AppLogoProps {
+  src?: string;
+  alt?: string;
+  className?: string;
+  containerClassName?: string;
+}
+
+export const AppLogo: React.FC<AppLogoProps> = ({
+  src,
+  alt = 'SomLuul',
+  className = 'w-10 h-10 rounded-xl object-contain',
+  containerClassName = ''
+}) => {
+  const [hasError, setHasError] = useState(false);
+  const [hasDefaultError, setHasDefaultError] = useState(false);
+
+  const isDefaultPath = !src || src.trim() === '' || src.includes('somluul_logo');
+  const imageSrc = hasError || isDefaultPath ? DEFAULT_SOMLUUL_LOGO : src;
+
+  if (hasDefaultError) {
+    return (
+      <div className={`relative inline-flex items-center justify-center p-0.5 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black shadow-md shrink-0 overflow-hidden ${containerClassName}`}>
+        <span className="text-sm tracking-tighter">SL</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`relative inline-flex items-center justify-center p-0.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700/80 shadow-md shrink-0 overflow-hidden ${containerClassName}`}>
+      <img
+        src={imageSrc}
+        alt={alt}
+        className={`${className} object-contain transition-transform duration-200`}
+        referrerPolicy="no-referrer"
+        onError={() => {
+          if (!hasError && src && !isDefaultPath) {
+            setHasError(true);
+          } else {
+            setHasDefaultError(true);
+          }
+        }}
+      />
+    </div>
+  );
+};
